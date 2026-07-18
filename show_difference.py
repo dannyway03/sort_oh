@@ -1,11 +1,12 @@
 import os.path
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-from tqdm import tqdm
-from libs import association
-from PIL import Image
 
+import matplotlib.patches as patches
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
+from tqdm import tqdm
+
+from libs import association
 
 if __name__ == '__main__':
     # train sequences
@@ -62,7 +63,7 @@ if __name__ == '__main__':
                 for m in range(len(matches)):
                     ind1 = matches[m, 0]
                     ind2 = matches[m, 1]
-                    trk_avg = (trks1[ind1, 0:4] + trks2[ind2, 0:4])/2
+                    trk_avg = (trks1[ind1, 0:4] + trks2[ind2, 0:4]) / 2
                     rect = patches.Rectangle((trk_avg[0], trk_avg[1]), trk_avg[2] - trk_avg[0], trk_avg[3] - trk_avg[1],
                                              linewidth=2, edgecolor='green', facecolor='none')
                     ax.add_patch(rect)
@@ -81,5 +82,3 @@ if __name__ == '__main__':
                 plt.close(fig)
 
     print('Showing difference is finished')
-
-

@@ -1,11 +1,12 @@
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 import os.path
-import cv2
-from PIL import Image
-from . import convert
 
+import cv2
+import matplotlib.patches as patches
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
+
+from . import convert
 
 colours_rand = np.random.rand(32, 3)  # used only for display
 # antiquewhite, beige, bisque, blanchedalmond, azure, black, aliceblue
@@ -48,7 +49,7 @@ class DisplayState:
 
 
 # display details such as bounding boxes in the image
-def dispaly_details(common_path, imgFolder, frame, dets, gts, trackers,
+def display_details(common_path, imgFolder, frame, dets, gts, trackers,
                     unmatched_trckr, unmatched_gts, mot_trackers):
     # display image
     if DisplayState.display:
@@ -65,7 +66,8 @@ def dispaly_details(common_path, imgFolder, frame, dets, gts, trackers,
                 ax.add_patch(rect)
                 # display target id
                 if DisplayState.display_trgt_id:
-                    plt.text(t[0], t[1] - 5, int(t[4]), fontsize=14, bbox={'facecolor': colours[int(t[4]) % 50], 'alpha': 0.5, 'pad': 2})
+                    plt.text(t[0], t[1] - 5, int(t[4]), fontsize=14,
+                             bbox={'facecolor': colours[int(t[4]) % 50], 'alpha': 0.5, 'pad': 2})
 
         # display unmatched trackers
         if DisplayState.display_unmatched_trks:
@@ -81,12 +83,13 @@ def dispaly_details(common_path, imgFolder, frame, dets, gts, trackers,
                     bbx = convert.x_to_bbox(t.kf.x[0:4], None)
                     ex_w = np.minimum(1.2, (t.time_since_observed + 1) * 0.3)
                     ex_h = np.minimum(0.5, (t.time_since_observed + 1) * 0.1)
-                    w = (bbx[0, 2] - bbx[0, 0])*(1 + ex_w)
-                    h = (bbx[0, 3] - bbx[0, 1])*(1 + ex_h)
+                    w = (bbx[0, 2] - bbx[0, 0]) * (1 + ex_w)
+                    h = (bbx[0, 3] - bbx[0, 1]) * (1 + ex_h)
                     left_p = bbx[0, 0] - (bbx[0, 2] - bbx[0, 0]) * ex_w / 2
                     top_p = bbx[0, 1] - (bbx[0, 3] - bbx[0, 1]) * ex_h / 2
                     rect = patches.Rectangle((left_p, top_p), w, h, linewidth=2,
-                                             edgecolor=colours[int(t.id + 1) % 50], linestyle='dashed', facecolor='none')
+                                             edgecolor=colours[int(t.id + 1) % 50], linestyle='dashed',
+                                             facecolor='none')
                     ax.add_patch(rect)
 
         # display detections

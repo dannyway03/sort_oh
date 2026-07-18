@@ -1,3 +1,7 @@
+mot17 yolox-x080
+
+
+
 # SORT with Occlusion Handling
 
 ## Introduction
@@ -54,6 +58,7 @@ Also, two important parameters in the occlusion handling step of the algorithm, 
  To evaluate the results, the development kit that is provided by the motchallenge can be used. It has two different implementations. One is implemented by python and can be accessed [here](https://motchallenge.net/devkit/) The other is implemented using MATLAB and can be accessed [here](https://bitbucket.org/amilan/motchallenge-devkit/)
 
  The output files of the algorithm should be passed to this development kit alongside the ground truth. This development kit calculates different metrics such as MOTA, MOTP, FP, FN, IDS, FM, ML, MT.
+/Software/cpp/MOT/sv_mot/playground/TrackEval$ python eval_mot.py --gt_folder /home/briox/Software/datasets/MOT17/train/ --trackers_folder /home/briox/Software/python/sort_oh/outputs/trackers/MOT17-train/sort_oh/data/ --skip_validation
 
 ## Main Results
 

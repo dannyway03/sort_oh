@@ -1,5 +1,6 @@
 import numpy as np
 from filterpy.kalman import KalmanFilter
+
 from . import convert
 
 
@@ -23,7 +24,7 @@ class KalmanBoxTracker(object):
             [[1, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0], [0, 0, 0, 1, 0, 0, 0]])
 
         if init_mode == 0:
-            self.kf.R[2:, 2:] *= 1.   # 10.
+            self.kf.R[2:, 2:] *= 1.  # 10.
             self.kf.P[4:, 4:] *= 10.  # 1000. # give high uncertainty to the unobservable initial velocities
             self.kf.P *= 10.
             self.kf.Q[-1, -1] *= 0.01
@@ -46,7 +47,7 @@ class KalmanBoxTracker(object):
         KalmanBoxTracker.count += 1
         self.age = 0
         # self.oc_number = 0  # Number of time an object is occluded
-        self.time_since_observed = 0    # The period that an object is detected as occluded
+        self.time_since_observed = 0  # The period that an object is detected as occluded
         self.confidence = 0.5
 
     def update(self, bbox, isz):

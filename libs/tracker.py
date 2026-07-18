@@ -1,7 +1,8 @@
 import numpy as np
+
 from . import association
-from . import kalman_tracker
 from . import calculate_cost
+from . import kalman_tracker
 
 
 class Sort_OH(object):
@@ -45,7 +46,7 @@ class Sort_OH(object):
                 to_del.append(t)
         area_avg = 0
         if len(self.trackers) > 0:
-            area_avg = area_sum/len(self.trackers)
+            area_avg = area_sum / len(self.trackers)
         self.area_avg_array.append(area_avg)
         trks = np.ma.compress_rows(np.ma.masked_invalid(trks))
         for t in reversed(to_del):
@@ -53,8 +54,8 @@ class Sort_OH(object):
         # remove outside image trackers
         to_del = []
         if self.seq == 'MOT17-05-DPM' or self.seq == 'MOT17-05-FRCNN' or self.seq == 'MOT17-05-SDP' \
-           or self.seq == 'MOT17-05-POI' or self.seq == 'MOT17-06-DPM' or self.seq == 'MOT17-06-FRCNN' \
-           or self.seq == 'MOT17-06-SDP' or self.seq == 'MOT17-06-POI':
+                or self.seq == 'MOT17-05-POI' or self.seq == 'MOT17-06-DPM' or self.seq == 'MOT17-06-FRCNN' \
+                or self.seq == 'MOT17-06-SDP' or self.seq == 'MOT17-06-POI':
             scene = np.array([640, 480])
         else:
             scene = np.array([1920, 1080])
@@ -66,7 +67,8 @@ class Sort_OH(object):
             self.trackers.pop(t)
             trks = np.delete(trks, t, 0)
 
-        matched, unmatched_dets, unmatched_trks, occluded_trks, unmatched_gts = association.associate_detections_to_trackers(self, dets, trks, gts, area_avg)
+        matched, unmatched_dets, unmatched_trks, occluded_trks, unmatched_gts = association.associate_detections_to_trackers(
+            self, dets, trks, gts, area_avg)
 
         # update matched trackers with assigned detections
         unmatched_trks_pos = []
@@ -88,7 +90,8 @@ class Sort_OH(object):
             for i in unmatched_dets:
                 # Put condition on uncertainty
                 if dets[i, 4] > 0.6:
-                    trk = kalman_tracker.KalmanBoxTracker(dets[i, :], 0, dets[i, :]) # put dets[i, :] as dummy data for last argument
+                    trk = kalman_tracker.KalmanBoxTracker(dets[i, :], 0,
+                                                          dets[i, :])  # put dets[i, :] as dummy data for last argument
                     self.trackers.append(trk)
         else:
             self.unmatched = []
@@ -96,8 +99,10 @@ class Sort_OH(object):
                 self.unmatched.append(dets[i, :])
 
             # Build new targets
-            if (len(self.unmatched_before_before) != 0) and (len(self.unmatched_before) != 0) and (len(self.unmatched) != 0):
-                new_trackers, del_ind = association.find_new_trackers_2(self.unmatched, self.unmatched_before, self.unmatched_before_before, area_avg)
+            if (len(self.unmatched_before_before) != 0) and (len(self.unmatched_before) != 0) and (
+                    len(self.unmatched) != 0):
+                new_trackers, del_ind = association.find_new_trackers_2(self.unmatched, self.unmatched_before,
+                                                                        self.unmatched_before_before, area_avg)
                 if len(new_trackers) > 0:
                     unm = np.asarray(self.unmatched)
                     unmb = np.asarray(self.unmatched_before)
@@ -129,7 +134,7 @@ class Sort_OH(object):
                 ret.append(np.concatenate((d, [trk.id + 1])).reshape(1, -1))  # +1 as MOT benchmark requires positive
             i -= 1
             # remove dead tracklet
-            if trk.time_since_update > (np.minimum(7, self.max_age + self.trackers[i].age/10)):
+            if trk.time_since_update > (np.minimum(7, self.max_age + self.trackers[i].age / 10)):
                 self.trackers.pop(i)
         out1 = np.empty((0, 5))
         out2 = np.empty((0, 5))

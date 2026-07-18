@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+
 from . import calculate_cost
 from . import visualization
 
@@ -10,7 +11,9 @@ def associate_detections_to_trackers(mot_tracker, detections, trackers, groundtr
   Returns 5 lists of matches, unmatched_detections, unmatched_trackers, occluded_trackers and unmatched ground truths
   """
     if len(trackers) == 0 or len(detections) == 0:
-        return np.empty((0, 2), dtype=int), np.arange(len(detections)), np.empty((0, 1), dtype=int), np.empty((0, 1), dtype=int), np.empty((0, 1), dtype=int)
+        return np.empty((0, 2), dtype=int), np.arange(len(detections)), np.empty((0, 1), dtype=int), np.empty((0, 1),
+                                                                                                              dtype=int), np.empty(
+            (0, 1), dtype=int)
 
     # assign only according to iou
     # calculate intersection over union cost
@@ -19,7 +22,7 @@ def associate_detections_to_trackers(mot_tracker, detections, trackers, groundtr
 
     matched_indices = linear_sum_assignment(-iou_matrix)
     matched_indices = np.asarray(matched_indices)
-    matched_indices = np.transpose(matched_indices)     # first column: detection indexes, second column: object indexes
+    matched_indices = np.transpose(matched_indices)  # first column: detection indexes, second column: object indexes
 
     unmatched_detections = []
     for d, det in enumerate(detections):
@@ -58,17 +61,15 @@ def associate_detections_to_trackers(mot_tracker, detections, trackers, groundtr
             matched_indices = np.asarray(matched_indices)
             matched_indices = np.transpose(matched_indices)
 
-            iou_matrix_ext = np.zeros((len(unmatched_trackers), len(unmatched_detections)), dtype=np.float32)
-            for ud in range(len(unmatched_detections)):
-                for ut in range(len(unmatched_trackers)):
-                    iou_matrix_ext[ut, ud] = calculate_cost.iou_ext_sep(detections[unmatched_detections[ud]],
-                                                                        trackers[unmatched_trackers[ut]],
-                                                                        np.minimum(1.2, (mot_tracker.trackers[
-                                                                                             unmatched_trackers[
-                                                                                                 ut]].time_since_observed + 1) * 0.3),
-                                                                        np.minimum(0.5, (mot_tracker.trackers[
-                                                                                             unmatched_trackers[
-                                                                                                 ut]].time_since_observed + 1) * 0.1))
+            # Build per-tracker extension factors
+            ext_w_arr = np.array([np.minimum(1.2, (mot_tracker.trackers[ut].time_since_observed + 1) * 0.3)
+                                  for ut in unmatched_trackers])
+            ext_h_arr = np.array([np.minimum(0.5, (mot_tracker.trackers[ut].time_since_observed + 1) * 0.1)
+                                  for ut in unmatched_trackers])
+            iou_matrix_ext = calculate_cost.iou_ext_sep_batch(
+                detections[unmatched_detections],
+                trackers[unmatched_trackers],
+                ext_w_arr, ext_h_arr).T
             matched_indices_ext = linear_sum_assignment(-iou_matrix_ext)
             matched_indices_ext = np.asarray(matched_indices_ext)
             matched_indices_ext = np.transpose(matched_indices_ext)
@@ -119,14 +120,15 @@ def associate_detections_to_trackers(mot_tracker, detections, trackers, groundtr
         unm_trks = unmatched_trackers
         unmatched_trackers = []
         for ut in unm_trks:
-            ut_area = (trackers[ut, 3] - trackers[ut, 1])*(trackers[ut, 2] - trackers[ut, 0])
+            ut_area = (trackers[ut, 3] - trackers[ut, 1]) * (trackers[ut, 2] - trackers[ut, 0])
             mot_tracker.trackers[ut].time_since_observed += 1
-            mot_tracker.trackers[ut].confidence = min(1, mot_tracker.trackers[ut].age/(mot_tracker.trackers[ut].time_since_observed*10)*(ut_area/average_area))
+            mot_tracker.trackers[ut].confidence = min(1, mot_tracker.trackers[ut].age / (
+                        mot_tracker.trackers[ut].time_since_observed * 10) * (ut_area / average_area))
             if trks_occlusion[ut] > 0.3 and mot_tracker.trackers[ut].confidence > mot_tracker.conf_trgt:
-            # if trks_occlusion[ut] > 0.3 and ut_area > 0.7 * average_area and mot_tracker.trackers[ut].age > 5:
+                # if trks_occlusion[ut] > 0.3 and ut_area > 0.7 * average_area and mot_tracker.trackers[ut].age > 5:
                 occluded_trackers.append(ut)
             elif mot_tracker.trackers[ut].confidence > mot_tracker.conf_objt:
-            # elif mot_tracker.trackers[ut].age > (mot_tracker.trackers[ut].time_since_observed * 10 + 10) and mot_tracker.trackers[ut].time_since_observed < 5:
+                # elif mot_tracker.trackers[ut].age > (mot_tracker.trackers[ut].time_since_observed * 10 + 10) and mot_tracker.trackers[ut].time_since_observed < 5:
                 occluded_trackers.append(ut)
             else:
                 unmatched_trackers.append(ut)
@@ -147,7 +149,8 @@ def associate_detections_to_trackers(mot_tracker, detections, trackers, groundtr
             if g not in matched_indices_1[:, 0]:
                 unmatched_groundtruths.append(g)
 
-    return matches, unmatched_detections, unmatched_trackers, np.array(occluded_trackers), np.array(unmatched_groundtruths)
+    return matches, unmatched_detections, unmatched_trackers, np.array(occluded_trackers), np.array(
+        unmatched_groundtruths)
 
 
 def find_new_trackers(detections, detections_before, iou_threshold=0.3):
@@ -212,7 +215,3 @@ def find_new_trackers_2(detections, detections_before, detections_before_before,
         matches = np.concatenate(matches, axis=0)
 
     return matches, del_ind
-
-
-
-
